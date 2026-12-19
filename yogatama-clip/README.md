@@ -1,47 +1,68 @@
-# Svelte + TS + Vite
+# Yogatama Clip 9:16
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+Client-side vertical video clipper (9:16) with AI-powered auto-clipping pipeline.
 
-## Recommended IDE Setup
+## Quick Start
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
-
-## Need an official Svelte framework?
-
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
-
-## Technical considerations
-
-**Why use this over SvelteKit?**
-
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
-
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
-
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `allowJs` in the TS template?**
-
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```bash
+cd yogatama-clip
+npm install
+npm run dev
 ```
+
+Open http://localhost:5173
+
+## Build for Production
+
+```bash
+npm run build
+npm run preview  # test locally
+```
+
+Deploy `dist/` folder to any static hosting.
+
+## Features
+
+- **Video Editor**: Trim, 9:16 smart crop, caption studio
+- **Export**: 1080×1920 WebM, synced audio, real-time progress
+- **AI Pipeline**: Whisper STT → LLM Analysis → Auto-clips → Batch export
+- **Providers**: Groq (free), OpenRouter, OpenAI, Ollama (local), Local (browser)
+
+## AI Setup
+
+### Groq (Recommended - Free)
+1. Get key: https://console.groq.com
+2. App → Tab 4 → Groq → Paste key
+
+### Ollama (Local VPS)
+```bash
+# On VPS
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull qwen2.5:0.5b
+# App → Tab 4 → Ollama → http://your-vps:11434
+```
+
+## Tech Stack
+
+- Svelte 5 + Vite + TypeScript
+- Tailwind CSS v4
+- @huggingface/transformers (Whisper, LLM)
+- Web Audio API, Canvas 2D, MediaRecorder
+- Web Workers for off-main-thread processing
+
+## Project Structure
+
+```
+src/
+├── lib/
+│   ├── components/   # UI components
+│   ├── stores/       # Reactive state (Svelte 5 runes)
+│   ├── utils/        # Pure functions
+│   ├── workers/      # Web Workers
+│   └── types/        # TypeScript definitions
+├── App.svelte
+├── app.css
+└── main.ts
+```
+
+See root [README.md](../README.md) for full documentation.
