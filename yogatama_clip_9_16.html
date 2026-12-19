@@ -182,10 +182,10 @@
     </div>
 
     <!-- Main Workspace Layout: Desktop (Sidebar Left + Preview Center) / Mobile (Preview Top + Controls Bottom) -->
-    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden h-[calc(100vh-61px)]">
         
         <!-- MAIN AREA: 9:16 Live Video Preview (Order 1 on Mobile, Order 2 on Desktop) -->
-        <section class="order-1 lg:order-2 flex-1 bg-slate-950 flex flex-col items-center justify-between p-4 lg:p-6 relative border-b lg:border-b-0 border-slate-800">
+        <section class="order-1 lg:order-2 flex-1 bg-slate-950 flex flex-col items-center justify-between p-4 lg:p-6 relative border-r lg:border-b lg:border-slate-800 lg:border-r-0 h-full">
             
             <!-- Top Preview Toolbar -->
             <div class="w-full max-w-xl flex items-center justify-between gap-2 mb-3">
@@ -250,26 +250,30 @@
         </section>
 
         <!-- SIDEBAR / CONTROL PANEL (Order 2 on Mobile, Order 1 on Desktop) -->
-        <aside class="order-2 lg:order-1 w-full lg:w-[420px] xl:w-[450px] bg-slate-900 lg:border-r border-slate-800 lg:h-[calc(100vh-61px)] lg:overflow-y-auto flex flex-col">
+        <aside class="order-2 lg:order-1 w-full lg:w-[420px] xl:w-[450px] bg-slate-900 border-r lg:border-slate-800 h-[calc(100vh-61px)] flex flex-col">
             
-            <!-- Navigation Tabs for Clean Organization -->
-            <div class="grid grid-cols-3 gap-1 p-2 bg-slate-950/60 border-b border-slate-800 sticky top-0 z-20 backdrop-blur-md">
-                <button data-tab="videoTab" class="tab-btn active flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all bg-brand text-white shadow-sm">
+            <!-- Navigation Tabs - FIXED/STICKY to viewport (outside scroll area) -->
+            <div class="grid grid-cols-4 gap-1 p-2 bg-slate-950/60 border-b border-slate-800 sticky top-0 z-20 backdrop-blur-md overflow-x-auto -ml-4 -mr-4 px-4 lg:-ml-0 lg:-mr-0 lg:px-0 flex-shrink-0">
+                <button data-tab="videoTab" class="tab-btn active flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl text-xs font-semibold transition-all bg-brand text-white shadow-sm whitespace-nowrap min-h-[48px] touch-manipulation" role="tab" aria-selected="true">
                     <i class="ph-bold ph-video-camera text-sm"></i>
                     <span>1. Video & Crop</span>
                 </button>
-                <button data-tab="captionTab" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+                <button data-tab="captionTab" class="tab-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800 whitespace-nowrap min-h-[48px] touch-manipulation" role="tab" aria-selected="false">
                     <i class="ph-bold ph-text-t text-sm"></i>
                     <span>2. Caption</span>
                 </button>
-                <button data-tab="styleTab" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800">
+                <button data-tab="styleTab" class="tab-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800 whitespace-nowrap min-h-[48px] touch-manipulation" role="tab" aria-selected="false">
                     <i class="ph-bold ph-paint-brush text-sm"></i>
                     <span>3. Posisi & Gaya</span>
                 </button>
+                <button data-tab="transcribeTab" class="tab-btn flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800 whitespace-nowrap min-h-[48px] touch-manipulation" role="tab" aria-selected="false">
+                    <i class="ph-bold ph-waveform text-sm"></i>
+                    <span>4. Transkripsi</span>
+                </button>
             </div>
 
-            <!-- Controls Container -->
-            <div class="p-4 sm:p-5 space-y-6 flex-1">
+            <!-- Controls Container - SCROLLABLE AREA -->
+            <div class="p-4 sm:p-5 space-y-6 flex-1 overflow-y-auto pb-20 lg:pb-0 pr-2">
 
                 <!-- TAB 1: VIDEO INPUT, TRIMMER & CROP FRAMING -->
                 <div id="videoTab" class="tab-content space-y-6">
@@ -568,6 +572,143 @@
 
                 </div>
 
+                <!-- TAB 4: TRANSKRIPSI VIDEO KE TEKS -->
+                <div id="transcribeTab" class="tab-content hidden space-y-6">
+                    
+                    <!-- Transkripsi Settings -->
+                    <div class="space-y-4">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="ph-fill ph-waveform text-brand"></i> Pengaturan Transkripsi
+                        </h2>
+                        
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="transcribeLanguage" class="block text-xs text-slate-400 mb-1.5">Bahasa</label>
+                                    <select id="transcribeLanguage" class="w-full bg-slate-950 border border-slate-800 focus:border-brand rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
+                                        <option value="auto">🌐 Deteksi Otomatis</option>
+                                        <option value="id" selected>🇮🇩 Indonesia</option>
+                                        <option value="en">🇺🇸 English</option>
+                                        <option value="zh">🇨🇳 Chinese</option>
+                                        <option value="ja">🇯🇵 Japanese</option>
+                                        <option value="ko">🇰🇷 Korean</option>
+                                        <option value="ar">🇸🇦 Arabic</option>
+                                        <option value="es">🇪🇸 Spanish</option>
+                                        <option value="fr">🇫🇷 French</option>
+                                        <option value="de">🇩🇪 German</option>
+                                        <option value="ru">🇷🇺 Russian</option>
+                                        <option value="pt">🇵🇹 Portuguese</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label for="transcribeModel" class="block text-xs text-slate-400 mb-1.5">Model Whisper (Server)</label>
+                                    <select id="transcribeModel" class="w-full bg-slate-950 border border-slate-800 focus:border-brand rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
+                                        <option value="tiny">Tiny (39MB) - Cepat</option>
+                                        <option value="base" selected>Base (74MB) - Seimbang</option>
+                                        <option value="small">Small (244MB) - Akurat</option>
+                                        <option value="medium">Medium (769MB) - Sangat Akurat</option>
+                                        <option value="large-v3">Large-v3 (1.5GB) - Maksimal</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-3 pt-2 border-t border-slate-800/80">
+                                <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                    <input type="checkbox" id="transcribeVadFilter" class="w-4 h-4 rounded border-slate-600 text-brand focus:ring-brand" checked>
+                                    <span class="text-xs text-slate-300">VAD Filter (hapus diam/silence)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="transcribeWordTimestamps" class="w-4 h-4 rounded border-slate-600 text-brand focus:ring-brand">
+                                    <span class="text-xs text-slate-300">Timestamp per Kata</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Backend Connection Status -->
+                    <div class="space-y-3">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="ph-fill ph-server text-brand"></i> Koneksi Backend
+                        </h2>
+                        
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-2">
+                                    <span id="backendStatusDot" class="w-3 h-3 rounded-full bg-slate-500"></span>
+                                    <span id="backendStatusText" class="text-xs font-medium text-slate-300">Memeriksa koneksi...</span>
+                                </div>
+                                <button id="checkBackendBtn" class="ml-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition-colors">
+                                    Cek Kembali
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center gap-2">
+                                <label for="backendUrlInput" class="text-xs text-slate-400 shrink-0">URL API</label>
+                                <input type="text" id="backendUrlInput" value="http://localhost:8000/transcribe" class="flex-1 bg-slate-900 border border-slate-700 focus:border-brand rounded-lg px-3 py-2 text-xs text-white font-mono focus:outline-none">
+                            </div>
+                            
+                            <p class="text-[11px] text-slate-500">
+                                Pastikan backend FastAPI berjalan di <code class="font-mono text-slate-400">localhost:8000</code>. Lihat <code class="font-mono text-slate-400">backend/README.md</code> untuk setup.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Transcribe Action -->
+                    <div class="space-y-3 pt-4 border-t border-slate-800">
+                        <button id="startTranscribeBtn" disabled class="w-full py-3 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-brand/20 transition-all active:scale-[0.98]">
+                            <i class="ph-bold ph-waveform-slash text-lg"></i>
+                            <span>Mulai Transkripsi</span>
+                        </button>
+                        
+                        <div id="transcribeProgress" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-400">Progress</span>
+                                <span id="transcribeProgressText" class="font-mono font-bold text-brand">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                                <div id="transcribeProgressBar" class="bg-brand h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <p id="transcribeProgressMsg" class="text-[11px] text-slate-400 text-center">Mengunggah & memproses...</p>
+                        </div>
+                    </div>
+
+                    <!-- Transcription Result -->
+                    <div id="transcribeResult" class="hidden space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                <i class="ph-fill ph-clipboard-text text-brand"></i> Hasil Transkripsi
+                            </h2>
+                            <button id="copyTranscriptBtn" class="text-[11px] text-brand hover:underline flex items-center gap-1">
+                                <i class="ph-bold ph-copy"></i> Salin
+                            </button>
+                        </div>
+                        
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 max-h-64 overflow-y-auto">
+                            <pre id="transcriptText" class="text-xs text-slate-200 whitespace-pre-wrap font-mono leading-relaxed"></pre>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="useAsCaptionBtn" class="py-2 px-3 rounded-xl bg-brand/20 hover:bg-brand/30 border border-brand text-xs font-semibold text-brand transition-all flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-arrow-right"></i> Gunakan sebagai Caption
+                            </button>
+                            <button id="downloadTranscriptBtn" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-download"></i> Unduh .txt
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Segments Detail (Optional) -->
+                    <div id="transcribeSegments" class="hidden space-y-2 pt-4 border-t border-slate-800">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Segmen Waktu (untuk subtitle SRT)</h3>
+                        <div id="segmentsList" class="bg-slate-950 border border-slate-800 rounded-xl p-3 max-h-48 overflow-y-auto space-y-1.5 text-[11px]"></div>
+                        <button id="downloadSrtBtn" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-download"></i> Unduh .srt
+                        </button>
+                    </div>
+
+                </div>
+
             </div>
 
             <!-- Sticky Bottom Export Action Area (Visible on Mobile & Sidebar Bottom) -->
@@ -709,6 +850,29 @@
                 captionWidthSlider: document.getElementById('captionWidthSlider'),
                 captionWidthValue: document.getElementById('captionWidthValue'),
                 
+                // Transcribe
+                transcribeLanguage: document.getElementById('transcribeLanguage'),
+                transcribeModel: document.getElementById('transcribeModel'),
+                transcribeVadFilter: document.getElementById('transcribeVadFilter'),
+                transcribeWordTimestamps: document.getElementById('transcribeWordTimestamps'),
+                backendUrlInput: document.getElementById('backendUrlInput'),
+                backendStatusDot: document.getElementById('backendStatusDot'),
+                backendStatusText: document.getElementById('backendStatusText'),
+                checkBackendBtn: document.getElementById('checkBackendBtn'),
+                startTranscribeBtn: document.getElementById('startTranscribeBtn'),
+                transcribeProgress: document.getElementById('transcribeProgress'),
+                transcribeProgressBar: document.getElementById('transcribeProgressBar'),
+                transcribeProgressText: document.getElementById('transcribeProgressText'),
+                transcribeProgressMsg: document.getElementById('transcribeProgressMsg'),
+                transcribeResult: document.getElementById('transcribeResult'),
+                transcriptText: document.getElementById('transcriptText'),
+                copyTranscriptBtn: document.getElementById('copyTranscriptBtn'),
+                useAsCaptionBtn: document.getElementById('useAsCaptionBtn'),
+                downloadTranscriptBtn: document.getElementById('downloadTranscriptBtn'),
+                transcribeSegments: document.getElementById('transcribeSegments'),
+                segmentsList: document.getElementById('segmentsList'),
+                downloadSrtBtn: document.getElementById('downloadSrtBtn'),
+                
                 // Export & Status
                 mainExportBtn: document.getElementById('mainExportBtn'),
                 headerExportBtn: document.getElementById('headerExportBtn'),
@@ -807,15 +971,21 @@
                     document.querySelectorAll('.tab-btn').forEach(b => {
                         b.classList.remove('active', 'bg-brand', 'text-white', 'shadow-sm');
                         b.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+                        b.setAttribute('aria-selected', 'false');
                     });
                     btn.classList.add('active', 'bg-brand', 'text-white', 'shadow-sm');
                     btn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+                    btn.setAttribute('aria-selected', 'true');
 
                     const targetId = btn.dataset.tab;
                     document.querySelectorAll('.tab-content').forEach(content => {
                         content.classList.add('hidden');
                     });
                     document.getElementById(targetId).classList.remove('hidden');
+                    
+                    // Scroll ke atas saat ganti tab (mobile UX)
+                    const sidebar = document.querySelector('aside');
+                    if (sidebar) sidebar.scrollTop = 0;
                 });
             });
 
@@ -1399,7 +1569,260 @@
             });
 
             // ==========================================
-            // 10. CLIENT-SIDE EXPORT ENGINE (CANVAS + WEB AUDIO + MEDIARECORDER)
+            // 10. TRANSKRIPSI VIDEO KE TEKS (BACKEND FASTAPI + FASTER-WHISPER)
+            // ==========================================
+            let transcribeAbortController = null;
+            let backendChecked = false;
+
+            // Check backend connection on load & when tab opened
+            async function checkBackendConnection() {
+                const url = els.backendUrlInput.value.replace('/transcribe', '/health');
+                els.backendStatusDot.className = 'w-3 h-3 rounded-full bg-brand animate-ping';
+                els.backendStatusText.textContent = 'Menghubungkan...';
+                els.checkBackendBtn.disabled = true;
+
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    
+                    const res = await fetch(url, { 
+                        method: 'GET',
+                        signal: controller.signal 
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        els.backendStatusDot.className = 'w-3 h-3 rounded-full bg-emerald-500';
+                        els.backendStatusText.textContent = `Terhubung • Model: ${data.model} • Device: ${data.device}`;
+                        els.startTranscribeBtn.disabled = !state.videoLoaded;
+                        backendChecked = true;
+                    } else {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                } catch (err) {
+                    els.backendStatusDot.className = 'w-3 h-3 rounded-full bg-red-500';
+                    els.backendStatusText.textContent = 'Tidak terhubung • Jalankan backend di localhost:8000';
+                    els.startTranscribeBtn.disabled = true;
+                    backendChecked = false;
+                } finally {
+                    els.checkBackendBtn.disabled = false;
+                }
+            }
+
+            // Check when tab is opened
+            document.querySelector('[data-tab="transcribeTab"]').addEventListener('click', () => {
+                if (!backendChecked) checkBackendConnection();
+            });
+
+            // Initial check
+            checkBackendConnection();
+
+            els.checkBackendBtn.addEventListener('click', checkBackendConnection);
+
+            els.backendUrlInput.addEventListener('input', () => {
+                backendChecked = false;
+            });
+
+            // Enable transcribe button when video loaded
+            const originalVideoLoad = els.video.addEventListener;
+            els.video.addEventListener('loadedmetadata', () => {
+                if (backendChecked) {
+                    els.startTranscribeBtn.disabled = false;
+                }
+            });
+
+            // Start Transcription
+            els.startTranscribeBtn.addEventListener('click', async () => {
+                if (!state.videoLoaded) {
+                    showNotification('Video Belum Dimuat', 'Silakan upload video terlebih dahulu.', 'error');
+                    return;
+                }
+
+                const file = els.fileInput.files[0];
+                if (!file) {
+                    showNotification('File Tidak Ditemukan', 'Silakan pilih ulang file video.', 'error');
+                    return;
+                }
+
+                // UI State
+                els.startTranscribeBtn.disabled = true;
+                els.startTranscribeBtn.innerHTML = '<i class="ph-bold ph-spinner-gap animate-spin text-lg"></i><span>Mentranskripsi...</span>';
+                els.transcribeProgress.classList.remove('hidden');
+                els.transcribeResult.classList.add('hidden');
+                els.transcribeSegments.classList.add('hidden');
+                els.transcribeProgressBar.style.width = '0%';
+                els.transcribeProgressText.textContent = '0%';
+                els.transcribeProgressMsg.textContent = 'Mengunggah file ke backend...';
+
+                transcribeAbortController = new AbortController();
+
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('language', els.transcribeLanguage.value);
+                    formData.append('beam_size', '5');
+                    formData.append('vad_filter', els.transcribeVadFilter.checked.toString());
+                    formData.append('word_timestamps', els.transcribeWordTimestamps.checked.toString());
+
+                    // Simulate progress (since we can't track real upload progress easily without xhr)
+                    let progress = 0;
+                    const progressInterval = setInterval(() => {
+                        progress = Math.min(90, progress + Math.random() * 15);
+                        els.transcribeProgressBar.style.width = `${progress}%`;
+                        els.transcribeProgressText.textContent = `${Math.round(progress)}%`;
+                        if (progress > 30) els.transcribeProgressMsg.textContent = 'Memproses audio di server...';
+                        if (progress > 70) els.transcribeProgressMsg.textContent = 'Menghasilkan teks...';
+                    }, 500);
+
+                    const apiUrl = els.backendUrlInput.value;
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        body: formData,
+                        signal: transcribeAbortController.signal
+                    });
+
+                    clearInterval(progressInterval);
+                    els.transcribeProgressBar.style.width = '100%';
+                    els.transcribeProgressText.textContent = '100%';
+                    els.transcribeProgressMsg.textContent = 'Selesai!';
+
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({ detail: 'Unknown error' }));
+                        throw new Error(err.detail || `HTTP ${res.status}`);
+                    }
+
+                    const data = await res.json();
+
+                    // Show result
+                    els.transcriptText.textContent = data.text;
+                    els.transcribeResult.classList.remove('hidden');
+                    els.transcribeProgress.classList.add('hidden');
+
+                    // Show segments if available
+                    if (data.segments && data.segments.length > 0) {
+                        renderSegments(data.segments);
+                        els.transcribeSegments.classList.remove('hidden');
+                    }
+
+                    showNotification('Transkripsi Berhasil', `Teks dihasilkan (${data.language}, ${data.duration.toFixed(1)}s)`, 'success');
+                    setAppStatus('Transkripsi Selesai', 'ready');
+
+                } catch (err) {
+                    clearInterval(progressInterval);
+                    els.transcribeProgress.classList.add('hidden');
+                    
+                    if (err.name === 'AbortError') {
+                        showNotification('Dibatalkan', 'Proses transkripsi dibatalkan.', 'info');
+                    } else {
+                        console.error('Transcription error:', err);
+                        showNotification('Transkripsi Gagal', err.message || 'Terjadi kesalahan saat menghubungi backend.', 'error');
+                        setAppStatus('Transkripsi Gagal', 'error');
+                    }
+                } finally {
+                    els.startTranscribeBtn.disabled = false;
+                    els.startTranscribeBtn.innerHTML = '<i class="ph-bold ph-waveform-slash text-lg"></i><span>Mulai Transkripsi</span>';
+                    transcribeAbortController = null;
+                }
+            });
+
+            // Render segments to UI
+            function renderSegments(segments) {
+                // Store for SRT download
+                window.lastTranscriptSegments = segments;
+                
+                els.segmentsList.innerHTML = segments.map(seg => `
+                    <div class="bg-slate-900/50 rounded-lg p-2 border border-slate-800/50 hover:border-brand/30 transition-colors">
+                        <div class="flex items-center gap-2 text-[10px] text-slate-400 mb-1">
+                            <span class="font-mono text-brand">[${formatTime(seg.start)} → ${formatTime(seg.end)}]</span>
+                            <span class="text-slate-500">(${seg.id + 1})</span>
+                        </div>
+                        <p class="text-slate-200 text-[11px] leading-relaxed">${seg.text}</p>
+                    </div>
+                `).join('');
+            }
+
+            // Copy transcript to clipboard
+            els.copyTranscriptBtn.addEventListener('click', async () => {
+                const text = els.transcriptText.textContent;
+                if (!text) return;
+                
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showNotification('Disalin', 'Hasil transkripsi telah disalin ke clipboard.', 'success');
+                } catch {
+                    showNotification('Gagal Menyalin', 'Clipboard API tidak tersedia.', 'error');
+                }
+            });
+
+            // Use transcript as caption
+            els.useAsCaptionBtn.addEventListener('click', () => {
+                const text = els.transcriptText.textContent.trim();
+                if (!text) return;
+                
+                state.captionText = text;
+                els.captionTextInput.value = text;
+                
+                // Switch to caption tab
+                document.querySelector('[data-tab="captionTab"]').click();
+                
+                showNotification('Caption Diperbarui', 'Hasil transkripsi digunakan sebagai caption.', 'success');
+            });
+
+            // Download transcript as .txt
+            els.downloadTranscriptBtn.addEventListener('click', () => {
+                const text = els.transcriptText.textContent;
+                if (!text) return;
+                
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${state.fileName}-transcript.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showNotification('Diunduh', 'File transkripsi .txt telah diunduh.', 'success');
+            });
+
+            // Download segments as .srt
+            els.downloadSrtBtn.addEventListener('click', () => {
+                const segments = Array.from(els.segmentsList.querySelectorAll('[data-segment]')).map(el => {
+                    // We need to store segment data differently
+                    return null;
+                });
+                // Better: store segments in state
+                if (!window.lastTranscriptSegments || !window.lastTranscriptSegments.length) {
+                    showNotification('Tidak Ada Segmen', 'Data segmen tidak tersedia.', 'error');
+                    return;
+                }
+                
+                const srtContent = window.lastTranscriptSegments.map((seg, i) => 
+                    `${i + 1}\n${formatTimeSRT(seg.start)} --> ${formatTimeSRT(seg.end)}\n${seg.text}\n`
+                ).join('\n');
+                
+                const blob = new Blob([srtContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${state.fileName}-transcript.srt`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showNotification('Diunduh', 'File subtitle .srt telah diunduh.', 'success');
+            });
+
+            // SRT time format: HH:MM:SS,mmm
+            function formatTimeSRT(seconds) {
+                const hrs = Math.floor(seconds / 3600);
+                const mins = Math.floor((seconds % 3600) / 60);
+                const secs = Math.floor(seconds % 60);
+                const ms = Math.floor((seconds % 1) * 1000);
+                return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+            }
+
+            // ==========================================
+            // 11. CLIENT-SIDE EXPORT ENGINE (CANVAS + WEB AUDIO + MEDIARECORDER)
             // ==========================================
             function getSupportedMimeType() {
                 const types = [
