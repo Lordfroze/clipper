@@ -8,8 +8,7 @@
   import type { ExportSettings, SafeZoneSettings } from '../types';
   import { SAFE_ZONE_DEFAULTS } from '../types';
 
-  // Refs
-  let videoEl: HTMLVideoElement;
+  // Refs - use the sourceVideo from App.svelte
   let canvasEl: HTMLCanvasElement;
   let emptyOverlay: HTMLDivElement;
   let ctx: CanvasRenderingContext2D | null = null;
@@ -18,6 +17,9 @@
 
   // Local state
   let isSeeking = false;
+
+  // Get the shared source video element
+  const videoEl = document.getElementById('sourceVideo') as HTMLVideoElement;
 
   // Export settings
   const EXPORT_SETTINGS: ExportSettings = {
@@ -36,6 +38,15 @@
     }
 
     if (videoEl) {
+      // Register video element with store for trim current time buttons
+      videoStore.registerVideoElement(videoEl);
+
+      // Apply objectUrl to video src when it changes
+      if (videoStore.objectUrl && videoEl.src !== videoStore.objectUrl) {
+        videoEl.src = videoStore.objectUrl;
+        videoEl.load();
+      }
+
       videoEl.addEventListener('loadedmetadata', handleLoadedMetadata);
       videoEl.addEventListener('timeupdate', handleTimeUpdate);
       videoEl.addEventListener('play', handlePlay);
@@ -47,6 +58,14 @@
     // Start render loop
     if (ctx) {
       renderLoopStop = createRenderLoop(getRenderContext);
+    }
+  });
+
+  // Watch for objectUrl changes and apply to video element
+  $effect(() => {
+    if (videoEl && videoStore.objectUrl && videoEl.src !== videoStore.objectUrl) {
+      videoEl.src = videoStore.objectUrl;
+      videoEl.load();
     }
   });
 

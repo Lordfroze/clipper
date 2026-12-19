@@ -1,6 +1,7 @@
 <!-- VideoTab.svelte - Video Input, Trimmer & Crop Framing -->
 <script lang="ts">
   import { videoStore } from '../../stores';
+  import { uiStore } from '../../stores';
   import { formatTime, formatBytes } from '../../utils';
   import RangeSlider from '../common/RangeSlider.svelte';
   import PresetButtons from '../common/PresetButtons.svelte';
@@ -48,11 +49,9 @@
 
   async function loadVideo(file: File) {
     if (!file.type.startsWith('video/') && !file.name.match(/\.(mp4|webm|mov|mkv)$/i)) {
-      videoStore.showNotification('Format Tidak Didukung', 'Silakan unggah file video dengan format MP4, WebM, MOV, atau MKV.', 'error');
+      uiStore.showNotification('Format Tidak Didukung', 'Silakan unggah file video dengan format MP4, WebM, MOV, atau MKV.', 'error');
       return;
     }
-
-    videoStore.setAppStatus?.('Memuat video...', 'busy');
 
     if (videoStore.objectUrl) {
       URL.revokeObjectURL(videoStore.objectUrl);

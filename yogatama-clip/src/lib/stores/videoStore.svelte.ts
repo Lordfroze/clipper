@@ -47,8 +47,11 @@ export interface VideoState {
   validateTrim: () => boolean;
   setTrimStart: (value: number) => void;
   setTrimEnd: (value: number) => void;
+  setTrimStartCurrent: () => void;
+  setTrimEndCurrent: () => void;
   setCropPosition: (percent: number) => void;
   reset: () => void;
+  registerVideoElement: (el: HTMLVideoElement) => void;
 }
 
 const initialTrim: TrimRange = { start: 0, end: 0 };
@@ -73,6 +76,27 @@ function createVideoStore(): VideoState {
   let currentTime = $state(0);
   let isPlaying = $state(false);
   let isPreviewingClip = $state(false);
+
+  // Reference to the video element (set by PreviewArea)
+  let videoElement = $state<HTMLVideoElement | null>(null);
+
+  const registerVideoElement = (el: HTMLVideoElement) => {
+    videoElement = el;
+  };
+
+  const setTrimStartCurrent = () => {
+    if (videoElement) {
+      trim.start = videoElement.currentTime;
+      validateTrim();
+    }
+  };
+
+  const setTrimEndCurrent = () => {
+    if (videoElement) {
+      trim.end = videoElement.currentTime;
+      validateTrim();
+    }
+  };
 
   // Derived
   const validateTrim = () => {
@@ -160,8 +184,11 @@ function createVideoStore(): VideoState {
     validateTrim,
     setTrimStart,
     setTrimEnd,
+    setTrimStartCurrent,
+    setTrimEndCurrent,
     setCropPosition,
     reset,
+    registerVideoElement,
   };
 }
 
