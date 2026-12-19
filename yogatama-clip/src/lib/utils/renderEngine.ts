@@ -96,14 +96,14 @@ export function getFontWeight(fontFamily: string): string {
  */
 export function drawVideoFrame(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  video: HTMLVideoElement,
+  video: HTMLVideoElement | null,
   videoMetadata: VideoMetadata | null,
   crop: CropSettings,
   exportSettings: ExportSettings
 ): void {
   const { width: CW, height: CH } = exportSettings;
 
-  if (!videoMetadata || video.readyState < 2) return;
+  if (!video || !videoMetadata || video.readyState < 2) return;
 
   const vw = videoMetadata.width;
   const vh = videoMetadata.height;

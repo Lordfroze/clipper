@@ -22,5 +22,10 @@ export default defineConfig({
       use: { ...devices['Pixel 5'] },
     },
   ],
-  // No webServer - we'll manage dev server manually
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:5173',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120000,
+  },
 });

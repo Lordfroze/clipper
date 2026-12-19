@@ -11,15 +11,13 @@
   // Refs - use the sourceVideo from App.svelte
   let canvasEl: HTMLCanvasElement;
   let emptyOverlay: HTMLDivElement;
+  let videoEl: HTMLVideoElement | null = null;
   let ctx: CanvasRenderingContext2D | null = null;
   let renderLoopStop: (() => void) | null = null;
   let seekRAF: number | null = null;
 
   // Local state
   let isSeeking = false;
-
-  // Get the shared source video element
-  const videoEl = document.getElementById('sourceVideo') as HTMLVideoElement;
 
   // Export settings
   const EXPORT_SETTINGS: ExportSettings = {
@@ -61,9 +59,19 @@
       }
     }
 
-    // Start render loop
-    if (ctx) {
+    // Start render loop only after video metadata is loaded
+    if (ctx && videoStore.videoLoaded) {
       renderLoopStop = createRenderLoop(getRenderContext);
+    }
+  });
+
+  // Start/stop render loop based on videoLoaded state
+  $effect(() => {
+    if (videoStore.videoLoaded && ctx && !renderLoopStop) {
+      renderLoopStop = createRenderLoop(getRenderContext);
+    } else if (!videoStore.videoLoaded && renderLoopStop) {
+      renderLoopStop();
+      renderLoopStop = null;
     }
   });
 
@@ -75,6 +83,32 @@
       // If metadata already loaded, handle it immediately
       if (videoEl.readyState >= 1) {
         handleLoadedMetadata();
+      }
+    }
+  });
+
+  // Handle case where video element becomes available after mount (e.g. navigation)
+  $effect(() => {
+    if (!videoEl) {
+      const el = document.getElementById('sourceVideo') as HTMLVideoElement;
+      if (el) {
+        videoEl = el;
+        // Register and set up listeners
+        videoStore.registerVideoElement(videoEl);
+        videoEl.addEventListener('loadedmetadata', handleLoadedMetadata);
+        videoEl.addEventListener('timeupdate', handleTimeUpdate);
+        videoEl.addEventListener('play', handlePlay);
+        videoEl.addEventListener('pause', handlePause);
+        videoEl.addEventListener('seeked', handleSeeked);
+        videoEl.addEventListener('error', handleVideoError);
+        // Apply objectUrl if available
+        if (videoStore.objectUrl && videoEl.src !== videoStore.objectUrl) {
+          videoEl.src = videoStore.objectUrl;
+          videoEl.load();
+        }
+        if (videoEl.readyState >= 1) {
+          handleLoadedMetadata();
+        }
       }
     }
   });
