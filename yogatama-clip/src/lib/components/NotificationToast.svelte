@@ -21,7 +21,7 @@
 
 {#each uiStore.notifications as notification (notification.id)}
   <div class="notification-banner" role="alert" aria-live="polite">
-    <i class="notification-icon" class={getIconColorClass(notification.type)}></i>
+    <i class="notification-icon {getIconColorClass(notification.type)}"></i>
     <div class="flex-1 text-sm">
       <p class="font-semibold text-white">{notification.title}</p>
       <p class="text-slate-300 text-xs mt-0.5 leading-relaxed">{notification.message}</p>
