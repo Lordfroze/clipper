@@ -1,89 +1,73 @@
-<script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from './assets/vite.svg'
-  import heroImg from './assets/hero.png'
-  import Counter from './lib/Counter.svelte'
+<!-- App.svelte - Main Application Component -->
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import {
+    Header,
+    PreviewArea,
+    Sidebar,
+    ExportModal,
+    NotificationToast,
+  } from './lib/components';
+
+  // Initialize app
+  onMount(() => {
+    // Set dark mode
+    document.documentElement.classList.add('dark');
+
+    // Handle keyboard shortcuts
+    function handleKeyDown(e: KeyboardEvent) {
+      // Space = Play/Pause (when not in input)
+      if (e.code === 'Space' && !(e.target as HTMLElement).closest('input, textarea, select')) {
+        e.preventDefault();
+        // Dispatch custom event for play/pause
+        window.dispatchEvent(new CustomEvent('app:toggle-play'));
+      }
+      // Arrow keys for seeking
+      if (e.code === 'ArrowLeft' && !(e.target as HTMLElement).closest('input')) {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('app:seek', { detail: { delta: -1 } }));
+      }
+      if (e.code === 'ArrowRight' && !(e.target as HTMLElement).closest('input')) {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('app:seek', { detail: { delta: 1 } }));
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  });
 </script>
 
-<section id="center">
-  <div class="hero">
-    <img src={heroImg} class="base" width="170" height="179" alt="" />
-    <img src={svelteLogo} class="framework" alt="Svelte logo" />
-    <img src={viteLogo} class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/App.svelte</code> and save to test <code>HMR</code></p>
-  </div>
-  <Counter />
-</section>
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yogatama Clip 9:16 - Vertical Video Clipper</title>
 
-<div class="ticks"></div>
+  <!-- Google Fonts untuk Caption & UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Poppins:wght@600;700;800&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#documentation-icon"></use>
-    </svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-          <img class="logo" src={viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
-          <img class="button-icon" src={svelteLogo} alt="" />
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#social-icon"></use>
-    </svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li>
-        <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#github-icon"></use>
-          </svg>
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#discord-icon"></use>
-          </svg>
-          Discord
-        </a>
-      </li>
-      <li>
-        <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#x-icon"></use>
-          </svg>
-          X.com
-        </a>
-      </li>
-      <li>
-        <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#bluesky-icon"></use>
-          </svg>
-          Bluesky
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
 
-<div class="ticks"></div>
-<section id="spacer"></section>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-brand selection:text-white">
+  <!-- Hidden Source Video Element (referenced by PreviewArea) -->
+  <video id="sourceVideo" class="hidden" playsinline crossorigin="anonymous"></video>
+
+  <Header />
+
+  <NotificationToast />
+
+  <!-- Main Workspace Layout: Desktop (Sidebar Left + Preview Center) / Mobile (Preview Top + Controls Bottom) -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <PreviewArea />
+    <Sidebar />
+  </main>
+
+  <ExportModal />
+</body>
+</html>
