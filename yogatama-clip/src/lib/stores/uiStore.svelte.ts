@@ -2,7 +2,8 @@
 // UI STORE - Svelte 5 Runes
 // ==========================================
 
-import type { UIState, Notification, NotificationType, DEFAULT_UI_STATE } from '../types';
+import type { UIState, Notification, NotificationType } from '../types';
+import { DEFAULT_UI_STATE } from '../types';
 
 let notifications = $state<Notification[]>([]);
 let notifTimeouts = new Map<string, ReturnType<typeof setTimeout>>();

@@ -1,6 +1,7 @@
 <!-- Sidebar.svelte - Tab Navigation + Control Panels + Sticky Export -->
 <script lang="ts">
   import { uiStore } from '../stores';
+  import { videoStore } from '../stores';
   import VideoTab from './tabs/VideoTab.svelte';
   import CaptionTab from './tabs/CaptionTab.svelte';
   import StyleTab from './tabs/StyleTab.svelte';

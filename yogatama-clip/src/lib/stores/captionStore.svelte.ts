@@ -8,12 +8,15 @@ import type {
   BackgroundSettings,
   PositionSettings,
   BackgroundMode,
+  FontFamilyValue,
+} from '../types';
+
+import {
   DEFAULT_CAPTION,
   DEFAULT_OUTLINE,
   DEFAULT_BACKGROUND,
   DEFAULT_POSITION,
   FONT_FAMILIES,
-  FontFamilyValue,
 } from '../types';
 
 export interface CaptionState {

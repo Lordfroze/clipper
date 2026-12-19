@@ -6,6 +6,9 @@ import type {
   ExportQueueState,
   QueuedClip,
   InterestingClip,
+} from '../types';
+
+import {
   DEFAULT_EXPORT_QUEUE,
 } from '../types';
 

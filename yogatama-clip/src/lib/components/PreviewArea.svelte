@@ -5,7 +5,8 @@
   import { captionStore } from '../stores';
   import { uiStore } from '../stores';
   import { renderFrame, createRenderLoop, formatTime, type RenderContext } from '../utils';
-  import type { ExportSettings, SafeZoneSettings, SAFE_ZONE_DEFAULTS } from '../../types';
+  import type { ExportSettings, SafeZoneSettings } from '../types';
+  import { SAFE_ZONE_DEFAULTS } from '../types';
 
   // Refs
   let videoEl: HTMLVideoElement;

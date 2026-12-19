@@ -6,6 +6,9 @@ import type {
   AIPipelineState,
   TranscriptSegment,
   InterestingClip,
+} from '../types';
+
+import {
   DEFAULT_AI_STATE,
 } from '../types';
 

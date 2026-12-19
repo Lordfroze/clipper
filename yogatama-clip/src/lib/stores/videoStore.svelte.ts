@@ -8,6 +8,9 @@ import type {
   CropSettings,
   SafeZoneSettings,
   ExportSettings,
+} from '../types';
+
+import {
   DEFAULT_TRIM,
   DEFAULT_CROP,
   DEFAULT_EXPORT_SETTINGS,

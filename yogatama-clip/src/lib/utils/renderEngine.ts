@@ -3,6 +3,7 @@
 // Extracted from original HTML, made pure and testable
 // ==========================================
 
+import { formatTime } from './format';
 import type {
   VideoMetadata,
   TrimRange,
@@ -13,6 +14,9 @@ import type {
   PositionSettings,
   SafeZoneSettings,
   ExportSettings,
+} from '../types';
+
+import {
   DEFAULT_EXPORT_SETTINGS,
   SAFE_ZONE_DEFAULTS,
 } from '../types';
@@ -32,17 +36,6 @@ export interface RenderContext {
   showSafeZone: boolean;
   isExporting: boolean;
   currentTime: number;
-}
-
-/**
- * Format time in MM:SS.t format
- */
-export function formatTime(seconds: number): string {
-  if (isNaN(seconds) || seconds < 0) return '00:00.0';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  const tenths = Math.floor((seconds % 1) * 10);
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
 }
 
 /**
