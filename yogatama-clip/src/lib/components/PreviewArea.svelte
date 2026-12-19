@@ -41,18 +41,24 @@
       // Register video element with store for trim current time buttons
       videoStore.registerVideoElement(videoEl);
 
-      // Apply objectUrl to video src when it changes
-      if (videoStore.objectUrl && videoEl.src !== videoStore.objectUrl) {
-        videoEl.src = videoStore.objectUrl;
-        videoEl.load();
-      }
-
+      // FIRST: Add event listeners BEFORE setting src
       videoEl.addEventListener('loadedmetadata', handleLoadedMetadata);
       videoEl.addEventListener('timeupdate', handleTimeUpdate);
       videoEl.addEventListener('play', handlePlay);
       videoEl.addEventListener('pause', handlePause);
       videoEl.addEventListener('seeked', handleSeeked);
       videoEl.addEventListener('error', handleVideoError);
+
+      // THEN: Apply objectUrl to video src if available
+      if (videoStore.objectUrl && videoEl.src !== videoStore.objectUrl) {
+        videoEl.src = videoStore.objectUrl;
+        videoEl.load();
+      }
+
+      // If metadata already loaded (e.g. from cached video), handle it
+      if (videoEl.readyState >= 1) { // HAVE_METADATA
+        handleLoadedMetadata();
+      }
     }
 
     // Start render loop
@@ -66,6 +72,10 @@
     if (videoEl && videoStore.objectUrl && videoEl.src !== videoStore.objectUrl) {
       videoEl.src = videoStore.objectUrl;
       videoEl.load();
+      // If metadata already loaded, handle it immediately
+      if (videoEl.readyState >= 1) {
+        handleLoadedMetadata();
+      }
     }
   });
 
